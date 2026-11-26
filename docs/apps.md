@@ -31,10 +31,17 @@ k8s/
 
 3. **Own app repos** — a pointer only: a `GitRepository` (public https URL)
    and a `Kustomization` whose `sourceRef` targets it and whose `path` points
-   at the app repo's `deploy/` directory. Both CRs live in `flux-system`
+   at the app repo's deployment directory. Both CRs live in `flux-system`
    namespace even though the workload lands elsewhere. The app repo owns its
-   manifests (`kustomization.yaml` + workload YAMLs) and its own Renovate
-   config; its image tags are bumped there, not here.
+   manifests (`kustomization.yaml` + workload YAMLs) and its own dependency
+   update config; its image tags are bumped there, not here. Bandcheck is an example:
+   its manifests live in the `m-gora/bandcheck` repo under `k8s/`, and its
+   pointer is in `k8s/apps/bandcheck/`. Dependabot's Docker ecosystem watches
+   `k8s/` and opens PRs for semver image-tag updates.
+
+   Pushing the Bandcheck pointer triggers deployment immediately on the cluster;
+   ensure the app image, encrypted runtime Secret, DNS, and external auth
+   settings are ready first.
 
 ## Conventions
 
