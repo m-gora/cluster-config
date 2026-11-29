@@ -22,5 +22,8 @@ locals {
     "k3s-worker-1" = {
       private_ip = "10.0.1.20"
     }
+    "k3s-worker-2" = {
+      private_ip = "10.0.1.21"
+    }
   }
 }

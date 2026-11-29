@@ -9,6 +9,11 @@ output "control_plane_private_ip" {
   description = "Private IP of the k3s control plane in the Hetzner network."
 }
 
+output "worker_2_public_ipv4" {
+  value       = hcloud_server.worker["k3s-worker-2"].ipv4_address
+  description = "Public IPv4 of k3s-worker-2."
+}
+
 output "legacy_servers" {
   value = {
     for name, s in hcloud_server.legacy : name => {

@@ -1,17 +1,7 @@
-# Production servers that predate this repo. They run mission-critical
-# applications that are going to be moved into the k3s cluster, so they must
-# never be replaced or destroyed by OpenTofu.
+# Legacy servers that have not yet moved to k3s. The last server is being
+# converted below; keep this map empty afterward rather than recreating it.
 locals {
-  legacy_servers = {
-    "ubuntu-4gb-nbg1-1" = {
-      id          = 114308431
-      server_type = "cx23"
-      image       = "ubuntu-24.04"
-      location    = "nbg1"
-      ipv4_id     = 108969418
-      ipv6_id     = 108969419
-    }
-  }
+  legacy_servers = {}
 
   # Existing Hetzner servers that were rebuilt into k3s workers. The former
   # ubuntu-4gb-fsn1-1 (server id 167475168) is "k3s-worker-1": renamed and
@@ -27,12 +17,20 @@ locals {
       ipv4_id     = 151687654
       ipv6_id     = 151687655
     }
+    "k3s-worker-2" = {
+      id          = 114308431
+      server_type = "cx23"
+      image       = "debian-12"
+      location    = "nbg1"
+      ipv4_id     = 108969418
+      ipv6_id     = 108969419
+    }
   }
 
   server_labels = {
-    "k3s-cp-node"       = { cluster = "k3s", role = "control-plane" }
-    "k3s-worker-1"      = { cluster = "k3s", role = "worker" }
-    "ubuntu-4gb-nbg1-1" = { cluster = "k3s", role = "migration" }
+    "k3s-cp-node"  = { cluster = "k3s", role = "control-plane" }
+    "k3s-worker-1" = { cluster = "k3s", role = "worker" }
+    "k3s-worker-2" = { cluster = "k3s", role = "worker" }
   }
 }
 
@@ -119,6 +117,23 @@ moved {
 moved {
   from = hcloud_primary_ip.legacy_ipv6["ubuntu-4gb-fsn1-1"]
   to   = hcloud_primary_ip.worker_ipv6["k3s-worker-1"]
+}
+
+# The nbg1 legacy server is being converted to k3s-worker-2. Preserve the
+# existing server and primary IP objects in state; do not import replacements.
+moved {
+  from = hcloud_server.legacy["ubuntu-4gb-nbg1-1"]
+  to   = hcloud_server.worker["k3s-worker-2"]
+}
+
+moved {
+  from = hcloud_primary_ip.legacy_ipv4["ubuntu-4gb-nbg1-1"]
+  to   = hcloud_primary_ip.worker_ipv4["k3s-worker-2"]
+}
+
+moved {
+  from = hcloud_primary_ip.legacy_ipv6["ubuntu-4gb-nbg1-1"]
+  to   = hcloud_primary_ip.worker_ipv6["k3s-worker-2"]
 }
 
 resource "hcloud_server" "worker" {
