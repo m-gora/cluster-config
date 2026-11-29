@@ -21,8 +21,9 @@
 # SFTP sidecar: atmoz/sftp runs in the same pod because the data volume is
 # RWO — no separate server could mount it. Single shared login `foundry`
 # (SSH-key-only, keys in the sftp-authorized-keys secret), uid/gid 1000 to
-# match felddy's `node` user, chrooted view of the assets tree at
-# <home>/assets. Reached via the foundry13-sftp Service (node port 8222,
+# match felddy's `node` user, chrooted view of Foundry's Data directory at
+# <home>/Data (assets, modules, systems, and other user data). Reached via
+# the foundry13-sftp Service (node port 8222,
 # firewall: admin_cidrs) by connecting to any node IP directly — no DNS
 # record, SSH can't ride the Traefik Gateway or Cloudflare's proxy anyway,
 # see the Service comment.
@@ -147,13 +148,12 @@ spec:
               memory: 128Mi
           volumeMounts:
             # atmoz chroots users to their home dir, and the chroot root
-            # must stay root-owned/unwritable. So the assets tree goes one
-            # level down (<home>/assets) — mounting it AT the chroot would
-            # also drag atmoz's root:root chown over the directory the
-            # felddy container writes to.
+            # must stay root-owned/unwritable. Mount Foundry's whole Data
+            # directory one level below it so SFTP can reach assets, modules,
+            # systems, etc. without mounting over the chroot root.
             - name: data
-              mountPath: /home/foundry/assets
-              subPath: Data/assets
+              mountPath: /home/foundry/Data
+              subPath: Data
             # Single login `foundry`, SSH-key-only: users.conf entry has an
             # empty password (configmap-sftp.yaml), uid/gid 1000:1000 to
             # match the felddy image's `node` user, so uploads are owned by
